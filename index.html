@@ -83,6 +83,7 @@ label,.lab{display:block;font-weight:600;font-size:15px;margin:18px 0 8px}
 input[type=range]{width:100%;accent-color:var(--blue);height:32px;margin-top:6px}
 select,.adv input{font:inherit;font-size:16px;width:100%;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.quick{display:none}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline;min-height:32px}
 details{border-top:1px solid var(--line);margin-top:20px;padding-top:6px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--mute)}
@@ -156,6 +157,8 @@ footer{background:var(--deep);color:#C4D2EE;font-size:15px}
 
 @media(max-width:900px){.hero,.sim,.about{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.bens{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps::before{display:none}.gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:180px}.about .pic{max-width:420px}}
 @media(max-width:600px){.res .top{grid-template-columns:minmax(0,1fr)}.bens,.steps{grid-template-columns:minmax(0,1fr)}.adv{grid-template-columns:minmax(0,1fr)}.gal{grid-auto-rows:150px}.photo{aspect-ratio:4/3}}
+@media(max-width:900px){.quick{display:block;margin:14px 0 10px;padding:16px;border-radius:14px;background:var(--tint)}.quick[hidden]{display:none}.quick p{margin:0;font-size:15px;color:var(--mute)}.quick strong{display:block;font-size:26px;line-height:1.2;color:var(--green2)}.quick .btn{width:100%;margin-top:12px;padding:0 12px}}
+@media(max-width:600px){#simulador{padding-top:24px}#simulador .lead,#simulador .seg+.hint{display:none}.sim{margin-top:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.gal img{transition:none}}
 </style>
 </head>
@@ -227,6 +230,10 @@ footer{background:var(--deep);color:#C4D2EE;font-size:15px}
         <label for="val" id="valLab">Valor médio da conta por mês</label>
         <div class="money"><span id="valUnit">R$</span><input id="val" type="number" inputmode="numeric" min="0" step="10"></div>
         <input type="range" id="valR" aria-label="Ajustar valor" min="100" max="5000" step="10">
+        <div class="quick" id="quick">
+          <p>Sua economia estimada</p><strong id="qEco"></strong><p>A conta cai para cerca de <b id="qDep"></b>.</p>
+          <a class="btn btn-wa" id="qWa" href="https://wa.me/5551995365951"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ico-wa"/></svg>Receber proposta grátis</a>
+        </div>
         <button type="button" class="linkbtn" id="mode">Prefiro informar o consumo em kWh</button>
 
         <label for="lig">Tipo de ligação</label>
@@ -396,6 +403,8 @@ const num=(v,d=1)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFrac
 const KEY='voiceSim2';
 let S={...BASE,...DIST.rge};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
+// quem chega por anúncio do Facebook/Instagram vê o mesmo exemplo do anúncio (comércio, conta de R$ 3.000)
+if(/[?&]fbclid=/.test(location.search))S={...S,mode:'rs',val:3000,lig:100,simu:50};
 let R=null;
 
 function fill(){
@@ -448,6 +457,10 @@ function render(){
   const resumo=`Simulação de energia solar (${DIST[S.dist].nome})\n\nConta hoje: ${brl(R.hoje)}/mês (${Math.round(R.cons)} kWh)\nSistema: ${num(R.kwp,2)} kWp, ${R.n} painéis\nInvestimento estimado: ${brl(R.inv)}\nEconomia: ${brl(R.m1)}/mês no 1º ano\nSe paga em: ${R.pay===null?'mais de 25 anos':payTxt(R.pay)}\nEconomia em 25 anos: ${brl(R.e25)}`;
   R.resumo=resumo;
   $('wa').href='https://wa.me/5551995365951?text='+encodeURIComponent('Olá, fiz a simulação no site e quero uma proposta!\n\n'+resumo);
+  $('qWa').href=$('wa').href;
+  $('quick').hidden=!ok;
+  $('qEco').textContent=brl(R.m1)+' por mês';
+  $('qDep').textContent=brl(Math.max(R.hoje-R.m1,0))+' por mês';
   draw();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
