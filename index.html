@@ -395,11 +395,11 @@ footer{background:var(--deep);color:#C4D2EE;font-size:15px}
 <script>
 {
 const DIST={rge:{nome:'RGE',tar:1.20,fiob:0.30},certel:{nome:'Certel',tar:1.16,fiob:0.28}};
-const BASE={dist:'rge',mode:'rs',val:450,lig:50,preco:3600,prod:108,reaj:8,simu:30};
+const BASE={dist:'rge',mode:'rs',val:450,lig:50,preco:3100,prod:108,reaj:9,simu:30};
 const $=id=>document.getElementById(id);
 const brl=(v,d=0)=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:d,minimumFractionDigits:d});
 const num=(v,d=1)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
-const KEY='voiceSim2';
+const KEY='voiceSim3';
 let S={...BASE,...DIST.rge};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
 // quem chega por anúncio do Facebook/Instagram vê o mesmo exemplo do anúncio (comércio, conta de R$ 3.000)
